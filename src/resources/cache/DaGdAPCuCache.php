@@ -131,4 +131,24 @@ final class DaGdAPCuCache extends DaGdCache {
 
     return apcu_delete($key);
   }
+
+  public function increase($key, $by = 1, $ttl = 0) {
+    if (!$this->isEnabled()) {
+      return false;
+    }
+
+    parent::increase($key);
+    $fail = null;
+    return apcu_inc($key, $by, $fail, $ttl);
+  }
+
+  public function decrease($key, $by = 1, $ttl = 0) {
+    if (!$this->isEnabled()) {
+      return false;
+    }
+
+    parent::decrease($key);
+    $fail = null;
+    return apcu_dec($key, $by, 0, $ttl);
+  }
 }

@@ -202,9 +202,19 @@ EOD;
       return null;
     }
 
+    $enumeration_limiter = new DaGdShortURLEnumerationRateLimiter($this);
+
+    // Check if the IP is banned for enumeration before querying the database.
+    if ($enumeration_limiter->isClientBanned()) {
+      // Renew the ban each time they try, since they are still seemingly active.
+      $enumeration_limiter->ban();
+      return null;
+    }
+
     $surl = $query->fromShortCached($matches[1]);
 
     if (!$surl) {
+      $enumeration_limiter->targetDidNotExist();
       return null;
     }
 
@@ -214,6 +224,8 @@ EOD;
     // working even if they don't host-parse.
     // If it's whitelisted, don't even bother checking dnsbl
     if (!$is_whitelisted && $query->isBlacklisted($surl->getLongUrl(), false)) {
+      // Count this as a 404 in the enumeration rate limiter
+      $enumeration_limiter->targetDidNotExist();
       return null;
     }
 

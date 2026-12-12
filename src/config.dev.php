@@ -359,6 +359,22 @@ class DaGdConfig {
     // seconds. Set to 0 to disable this feature.
     'shorten.shorturl_interstitial_cooldown' => 3600,
 
+    // Short URL database prevention
+    // If 'shorten.enumeration_events' events occur within
+    // 'shorten.enumeration_window' seconds, the IP is banned from accessing
+    // any short URL for 'shorten.enumeration_ban_duration' seconds.
+
+    // How many short URL 404 events can occur in the window before banning the
+    // IP? Set this and shorten.enumeration_window to 0 to disable this.
+    'shorten.enumeration_events' => 0,
+
+    // How long is the window the events must appear within? Set this and
+    // shorten.enumeration_events to 0 to disable this. (in seconds)
+    'shorten.enumeration_window' => 0,
+
+    // How long should the IP address be banned for? (in seconds)
+    'shorten.enumeration_ban_duration' => 0,
+
     // The default transient whois server. This is used for IPs.
     'whois.transient_server' => array(
       'server' => 'whois.arin.net',

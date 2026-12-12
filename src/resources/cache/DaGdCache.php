@@ -84,4 +84,18 @@ abstract class DaGdCache {
   public function delete($key) {
     statsd_bump('cache_delete');
   }
+
+  /**
+   * Atomically increase the value at the given key in the cache.
+   */
+  public function increase($key, $by = 1, $ttl = 0) {
+    statsd_bump('cache_increase');
+  }
+
+  /**
+   * Atomically decrease the value at the given key in the cache.
+   */
+  public function decrease($key, $by = 1, $ttl = 0) {
+    statsd_bump('cache_decrease');
+  }
 }
