@@ -48,6 +48,11 @@ final class DaGdShortURLEnumerationRateLimiter {
   }
 
   public function targetDidNotExist() {
+    if ($this->events === 0 && $this->window === 0) {
+      // If these are both zero, then rate-limiting is disabled, so do nothing.
+      return;
+    }
+
     $key = 'DaGdShortURLEnumerationRateLimiter:404_counter:'.$this->client_ip;
     $this->cache->increase($key, 1, $this->window);
     $count_in_window = $this->cache->get($key, 0);
