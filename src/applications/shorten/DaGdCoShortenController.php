@@ -29,9 +29,19 @@ class DaGdCoShortenController extends DaGdController {
       return $this->error(404)->finalize();
     }
 
+    $enumeration_limiter = new DaGdShortURLEnumerationRateLimiter($this);
+
+    // Check if the IP is banned for enumeration before querying the database.
+    if ($enumeration_limiter->isClientBanned()) {
+      // Renew the ban each time they try, since they are still seemingly active.
+      $enumeration_limiter->ban();
+      return $this->error(404)->finalize();
+    }
+
     $surl = $query->fromShort($shorturl);
 
     if ($surl === null) {
+      $enumeration_limiter->targetDidNotExist();
       return $this->error(404)->finalize();
     }
 
