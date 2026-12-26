@@ -142,6 +142,7 @@ final class DaGdWorker {
       $timeout = $task->getTimeout();
       $successful = null;
       $start = null;
+      $result = null;
       $end = null;
 
       // Fork an intermediate process which forks a monitor process and a
@@ -197,7 +198,7 @@ final class DaGdWorker {
           pcntl_waitpid($worker_pid, $worker_status);
         } else {
           // See which process exits first
-          $monitor_status = null;
+          $status = null;
           $exited_pid = pcntl_wait($status);
 
           if ($exited_pid === $worker_pid) {
@@ -219,8 +220,8 @@ final class DaGdWorker {
           // wait for the other one to exit as well.
           $other_status = null;
           pcntl_wait($other_status);
-          exit(0);
         }
+        exit(0);
       }
       $intermediate_status = null;
       pcntl_waitpid($intermediate_pid, $intermediate_status);
