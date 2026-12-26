@@ -375,6 +375,9 @@ class DaGdConfig {
     // How long should the IP address be banned for? (in seconds)
     'shorten.enumeration_ban_duration' => 0,
 
+    // Exclude these client IP addresses from enumeration banning.
+    'shorten.enumeration_exclude_ips' => array(),
+
     // The default transient whois server. This is used for IPs.
     'whois.transient_server' => array(
       'server' => 'whois.arin.net',

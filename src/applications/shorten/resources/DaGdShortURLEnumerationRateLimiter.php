@@ -20,6 +20,7 @@ final class DaGdShortURLEnumerationRateLimiter {
   private $events;
   private $window;
   private $ban_duration;
+  private $excluded_ips;
   private $cache;
 
   public function __construct(DaGdController $controller) {
@@ -28,6 +29,7 @@ final class DaGdShortURLEnumerationRateLimiter {
     $this->events = DaGdConfig::get('shorten.enumeration_events');
     $this->window = DaGdConfig::get('shorten.enumeration_window');
     $this->ban_duration = DaGdConfig::get('shorten.enumeration_ban_duration');
+    $this->excluded_ips = DaGdConfig::get('shorten.enumeration_exclude_ips');
     $this->cache = $this->controller->cache();
 
     if (!$this->cache && ($this->events || $this->window)) {
@@ -38,6 +40,10 @@ final class DaGdShortURLEnumerationRateLimiter {
   }
 
   public function isClientBanned() {
+    if (in_array($this->client_ip, $this->excluded_ips)) {
+      return false;
+    }
+
     $key = 'DaGdShortURLEnumerationRateLimiter:ban:'.$this->client_ip;
     return $this->cache->get($key, false);
   }
@@ -50,6 +56,10 @@ final class DaGdShortURLEnumerationRateLimiter {
   public function targetDidNotExist() {
     if ($this->events === 0 && $this->window === 0) {
       // If these are both zero, then rate-limiting is disabled, so do nothing.
+      return;
+    }
+
+    if (in_array($this->client_ip, $this->excluded_ips)) {
       return;
     }
 
