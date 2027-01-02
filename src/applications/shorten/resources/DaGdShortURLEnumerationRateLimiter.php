@@ -45,7 +45,11 @@ final class DaGdShortURLEnumerationRateLimiter {
     }
 
     $key = 'DaGdShortURLEnumerationRateLimiter:ban:'.$this->client_ip;
-    return $this->cache->get($key, false);
+    $is_banned = $this->cache->get($key, false);
+    if ($is_banned) {
+      statsd_bump('enumeration_rate_limiter_banned_hit');
+    }
+    return $is_banned;
   }
 
   public function ban() {
