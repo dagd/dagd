@@ -175,11 +175,14 @@ class DaGdRequest {
   }
 
   public function getClientIP() {
-    if ($this->getHeader('x-dagd-proxy') &&
-        $ip = $this->getHeader('X-Forwarded-For')) {
-      return $ip;
+    $trusted_proxies = DaGdConfig::get('general.trusted_proxies');
+    $connecting_ip = idx($this->server, 'REMOTE_ADDR');
+    if (in_array($connecting_ip, $trusted_proxies) &&
+        $this->getHeader('x-dagd-proxy') &&
+        $proxied_ip = $this->getHeader('X-Forwarded-For')) {
+      return $proxied_ip;
     }
-    return idx($this->server, 'REMOTE_ADDR');
+    return $connecting_ip;
   }
 
   public function getFullRequestUri($include_querystring = true) {

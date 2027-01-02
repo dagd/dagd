@@ -200,6 +200,10 @@ class DaGdConfig {
       'gd',
     ),
 
+    // Only if the connecting IP is listed here is the client IP taken to be
+    // the value of X-Forwarded-For. X-Dagd-Proxy must also be set.
+    'general.trusted_proxies' => array(),
+
     // Sessions always use AES-256-GCM. The former session.encryption_method
     // option is ignored, including in existing configuration files.
     // This key must be set if using any apps that use
